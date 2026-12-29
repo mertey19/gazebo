@@ -35,6 +35,7 @@ from mission_core.vision_mapping import MonocularObstacleDetector
 from mission_interfaces.msg import GroundObservation
 
 from .common import (
+    IMAGE_QOS,
     DEFAULT_QOS,
     SENSOR_QOS,
     declare_mission_config,
@@ -115,7 +116,7 @@ class VisualObstacleNode(Node):
             SENSOR_QOS,
         )
         self.create_subscription(
-            Image, str(self.get_parameter("image_topic").value), self._on_image, SENSOR_QOS
+            Image, str(self.get_parameter("image_topic").value), self._on_image, IMAGE_QOS
         )
         self.get_logger().info(
             f"[VISION] {self.camera_name} obstacle mapper up: ground plane at "

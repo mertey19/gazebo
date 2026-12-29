@@ -31,7 +31,6 @@ from mission_core.exploration import (
     KinematicDrone,
     ReturnHomeController,
     WaypointFlightController,
-    lawnmower_waypoints,
 )
 from mission_core.geometry import (
     R_BODY_TO_FORWARD_OPTICAL,
@@ -189,21 +188,7 @@ class OfflineMissionRunner:
 
         self.drone = KinematicDrone(drone_start)
         self.rover = DifferentialDriveModel(rover_start)
-        self.flight = WaypointFlightController(
-            lawnmower_waypoints(
-                area_min,
-                area_max,
-                config.drone.scan_altitude_m,
-                config.drone.lane_spacing_m,
-                config.drone.scan_margin_m,
-                config.mapping_near_edge_m(),
-            ),
-            scan_altitude_m=config.drone.scan_altitude_m,
-            takeoff_speed_mps=config.drone.takeoff_speed_mps,
-            scan_speed_mps=config.drone.scan_speed_mps,
-            altitude_tolerance_m=config.drone.altitude_tolerance_m,
-            waypoint_tolerance_m=config.drone.waypoint_tolerance_m,
-        )
+        self.flight = WaypointFlightController.from_config(config)
         self.follower = PurePursuitController(
             lookahead_distance_m=config.rover.lookahead_distance_m,
             min_lookahead_distance_m=config.rover.min_lookahead_distance_m,
