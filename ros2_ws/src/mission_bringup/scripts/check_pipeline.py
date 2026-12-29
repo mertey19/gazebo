@@ -40,6 +40,7 @@ from mission_interfaces.msg import (
     TargetArray,
     WorldModelStatus,
 )
+from mission_nodes.common import IMAGE_QOS
 
 LATCHED = QoSProfile(
     depth=1,
@@ -79,7 +80,7 @@ def _describe_grid(msg: OccupancyGrid) -> str:
 
 def build_stages() -> List[Stage]:
     return [
-        Stage("drone camera", "/drone/camera/image", Image, qos_profile_sensor_data,
+        Stage("drone camera", "/drone/camera/image", Image, IMAGE_QOS,
               validator=lambda m: (m.width > 0 and len(m.data) > 0, f"{m.width}x{m.height} {m.encoding}")),
         Stage("drone camera_info", "/drone/camera/camera_info", CameraInfo, qos_profile_sensor_data,
               validator=lambda m: (m.k[0] > 0.0, f"fx={m.k[0]:.1f} cx={m.k[2]:.1f}")),
@@ -90,7 +91,7 @@ def build_stages() -> List[Stage]:
                                    f"{m.non_ground_fraction:.0%} not floor")),
         Stage("drone odometry", "/drone/odometry", Odometry, qos_profile_sensor_data,
               validator=lambda m: (True, f"z={m.pose.pose.position.z:+.2f} m")),
-        Stage("rover camera", "/rover/camera/image", Image, qos_profile_sensor_data,
+        Stage("rover camera", "/rover/camera/image", Image, IMAGE_QOS,
               validator=lambda m: (m.width > 0 and len(m.data) > 0, f"{m.width}x{m.height} {m.encoding}")),
         Stage("rover odometry", "/rover/odometry", Odometry, qos_profile_sensor_data,
               validator=lambda m: (True, f"x={m.pose.pose.position.x:+.2f} y={m.pose.pose.position.y:+.2f}")),

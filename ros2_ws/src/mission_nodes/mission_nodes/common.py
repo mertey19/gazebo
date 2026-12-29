@@ -43,6 +43,11 @@ from mission_interfaces.msg import TargetRecord as TargetRecordMsg
 #: Sensor streams: lossy is fine, latency is not.
 SENSOR_QOS = qos_profile_sensor_data
 
+# ros_gz_image publishes reliably by default. A single missing DDS fragment
+# costs a best-effort reader an entire multi-megabyte frame. Allow repair,
+# but keep only the latest image so slow detectors don't build up a backlog.
+IMAGE_QOS = QoSProfile(depth=1, reliability=ReliabilityPolicy.RELIABLE)
+
 #: State that a late subscriber must still receive (map, path, mission status).
 #: Transient-local means RViz or an operator tool started after the mission
 #: still sees the current value instead of waiting for the next publish.
@@ -407,6 +412,7 @@ __all__: List[str] = [
     "odometry_pose_in_frame",
     "odometry_position_in_frame",
     "DEFAULT_QOS",
+    "IMAGE_QOS",
     "LATCHED_QOS",
     "SENSOR_QOS",
     "declare_mission_config",

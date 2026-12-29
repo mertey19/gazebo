@@ -29,6 +29,7 @@ import pytest
 import yaml
 
 from mission_core.config import load_mission_config
+from mission_core.exploration import WaypointFlightController
 from mission_core.geometry import (
     R_BODY_TO_FORWARD_OPTICAL,
     matrix_to_quaternion,
@@ -743,6 +744,17 @@ def test_drone_camera_pitch_matches_the_configured_depression(sdf_models, config
     assert rpy[0] == pytest.approx(0.0, abs=1e-6), "the camera must not be rolled"
     assert rpy[2] == pytest.approx(0.0, abs=1e-6), "the camera must not be yawed"
     assert rpy[1] == pytest.approx(config.drone.camera_depression_rad, abs=1e-6)
+
+
+def test_camera_near_edge_sweeps_each_lane_from_margin_to_margin(config) -> None:
+    """An unshifted scan misses TARGET_3 and the rover's starting area."""
+    flight = WaypointFlightController.from_config(config)
+    margin = config.drone.scan_margin_m
+    bounds = [config.mission.area_min_xy[0] + margin, config.mission.area_max_xy[0] - margin]
+    near_edge = config.mapping_near_edge_m()
+    assert near_edge > 0.0
+    for lane in flight.waypoints.reshape(-1, 2, 3):
+        np.testing.assert_allclose(np.sort(lane[:, 0]) + near_edge, bounds)
 
 
 def test_scan_altitude_resolves_the_code_at_the_slant_range(config) -> None:
