@@ -14,6 +14,7 @@ from typing import List, Optional, Sequence
 
 import numpy as np
 
+from .config import MissionConfig
 from .geometry import normalize_angle
 
 
@@ -105,6 +106,27 @@ class WaypointFlightController:
     held constant during the scan: a nadir camera gains nothing from turning,
     and a fixed heading keeps the TF chain trivially interpretable.
     """
+
+    @classmethod
+    def from_config(cls, config: MissionConfig) -> WaypointFlightController:
+        """Build the same camera-aligned scan in ROS and the offline mission."""
+        drone = config.drone
+        waypoints = lawnmower_waypoints(
+            config.mission.area_min_xy,
+            config.mission.area_max_xy,
+            drone.scan_altitude_m,
+            drone.lane_spacing_m,
+            drone.scan_margin_m,
+            forward_offset=config.mapping_near_edge_m(),
+        )
+        return cls(
+            waypoints,
+            scan_altitude_m=drone.scan_altitude_m,
+            takeoff_speed_mps=drone.takeoff_speed_mps,
+            scan_speed_mps=drone.scan_speed_mps,
+            altitude_tolerance_m=drone.altitude_tolerance_m,
+            waypoint_tolerance_m=drone.waypoint_tolerance_m,
+        )
 
     def __init__(
         self,

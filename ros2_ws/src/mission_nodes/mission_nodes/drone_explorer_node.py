@@ -23,7 +23,6 @@ from mission_core.exploration import (
     FlightPhase,
     ReturnHomeController,
     WaypointFlightController,
-    lawnmower_waypoints,
 )
 from mission_interfaces.msg import ExplorationStatus
 
@@ -53,21 +52,8 @@ class DroneExplorerNode(Node):
         # complete mission; the service exists for manual/staged runs.
         self.declare_parameter("auto_start", True)
 
-        self.waypoints = lawnmower_waypoints(
-            self.config.mission.area_min_xy,
-            self.config.mission.area_max_xy,
-            self.config.drone.scan_altitude_m,
-            self.config.drone.lane_spacing_m,
-            self.config.drone.scan_margin_m,
-        )
-        self.controller = WaypointFlightController(
-            self.waypoints,
-            scan_altitude_m=self.config.drone.scan_altitude_m,
-            takeoff_speed_mps=self.config.drone.takeoff_speed_mps,
-            scan_speed_mps=self.config.drone.scan_speed_mps,
-            altitude_tolerance_m=self.config.drone.altitude_tolerance_m,
-            waypoint_tolerance_m=self.config.drone.waypoint_tolerance_m,
-        )
+        self.controller = WaypointFlightController.from_config(self.config)
+        self.waypoints = self.controller.waypoints
 
         from tf2_ros import Buffer, TransformListener
 
